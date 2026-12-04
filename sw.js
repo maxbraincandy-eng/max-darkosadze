@@ -1,5 +1,5 @@
 /* Built by build.py — do not edit by hand. */
-var VERSION = "2026-09-30-f60d99a66b";
+var VERSION = "2026-12-04-4229b2e041";
 var SHELL = [
   "/ka/index.html",
   "/en/index.html",

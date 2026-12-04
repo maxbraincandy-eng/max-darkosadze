@@ -106,8 +106,7 @@
     },
     "featured": {
       "slug": "success",
-      "eyebrow": "Featured",
-      "kicker": "New",
+      "kicker": "Featured",
       "cta": "Read the article"
     },
     "trio": {
@@ -438,6 +437,12 @@
       "location": "Tbilisi, Georgia",
       "emailLabel": "E-mail",
       "closing": "Less noise. More presence."
+    },
+    "thought": {
+      "eyebrow": "Thought of the day",
+      "next": "Another thought",
+      "from": "From",
+      "note": "A new line from Mr. Max’s writing every day."
     }
   },
   "film": {

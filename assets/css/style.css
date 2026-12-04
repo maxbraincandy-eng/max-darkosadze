@@ -614,7 +614,10 @@ body.lang-ka .cover-kicker { letter-spacing: .03em; text-transform: none; font-s
   font-size: clamp(2.3rem, 4.6vw, 4.4rem); line-height: 1.04; letter-spacing: -.015em;
   margin: 0 0 1rem;
 }
-body.lang-ka .cover-title { font-size: clamp(2.1rem, 3.9vw, 3.7rem); }
+/* a Georgian cover title is sized from its own column, so its longest word
+   (შესაძლებლობებს is ~9.3 times its font size) is never broken in two */
+.cover-text { container-type: inline-size; }
+body.lang-ka .cover-title { font-size: clamp(2.1rem, 3.3vw, 3.3rem); font-size: min(3.7rem, 10cqi); }
 .cover-title a { color: #fff; }
 .cover-sub {
   font-family: var(--display); font-style: italic;
@@ -919,6 +922,9 @@ body.lang-ka .tag { letter-spacing: .06em; text-transform: none; }
 /* long-form article */
 .article-head { padding-block: clamp(8rem, 18vh, 12rem) 2rem; }
 .article-head h1 { font-size: clamp(2.4rem, 6vw, 4.4rem); }
+/* Georgian words run twice as long as English ones: a smaller size keeps a
+   title to two or three lines instead of one word a line */
+body.lang-ka .article-head h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1.1; }
 .article-subtitle { font-family: var(--display); font-style: italic; font-size: clamp(1.1rem, 2.2vw, 1.5rem); color: var(--muted); max-width: 42rem; }
 .article-meta { font-size: .74rem; letter-spacing: .16em; color: var(--muted); display: flex; flex-wrap: wrap; gap: 1rem; }
 .prose { max-width: 40rem; margin-inline: auto; font-size: 1.06rem; line-height: 1.85; color: rgba(242, 242, 240, .84); }
@@ -1050,7 +1056,7 @@ body.lang-ka .share-label { letter-spacing: .04em; text-transform: none; font-si
   .invite-cta { grid-column: 1 / -1; }
 }
 
-.pager { display: grid; gap: 1px; background: var(--line); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 3rem; }
+.pager { display: grid; gap: 1px; background: var(--line); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 3rem; border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
 .pager-item { background: var(--ink); padding: 1.6rem; transition: background var(--mid) var(--ease); }
 .pager-item:hover { background: var(--ink-2); }
 .pager-item span { display: block; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: .5rem; }
@@ -1574,6 +1580,59 @@ html:not(.js) [data-reveal] { opacity: 1; transform: none; }
   .hero-scroll { display: none; }
 }
 
+/* ------------------------------------------------- a thought for the day */
+.thought { background: var(--ink-2); border-block: 1px solid var(--line); text-align: center; }
+.thought-inner { max-width: 54rem; }
+.thought .eyebrow { margin-bottom: 0; }
+.thought-stage { display: grid; margin-top: 1.4rem; }
+.thought-item { margin: 0; }
+.thought-item blockquote { margin: 0; }
+.thought-item blockquote::before {
+  content: "\201C"; display: block; font-family: var(--display);
+  font-size: clamp(4rem, 9vw, 6rem); line-height: .7; color: var(--violet); margin-bottom: .4rem;
+}
+.thought-item blockquote p {
+  font-family: var(--display); font-style: italic; color: #fff;
+  font-size: clamp(1.45rem, 1rem + 2.2vw, 2.5rem); line-height: 1.32; text-wrap: balance; margin: 0;
+}
+body.lang-ka .thought-item blockquote p { font-style: normal; font-size: clamp(1.3rem, .95rem + 1.7vw, 2.1rem); line-height: 1.45; }
+.thought-item figcaption { margin-top: 1.4rem; font-size: .92rem; color: var(--muted); }
+.thought-cite { display: block; color: var(--text); margin-bottom: .35rem; }
+.thought-item figcaption a { color: var(--muted); border-bottom: 1px solid var(--line-strong); }
+.thought-item figcaption a:hover { color: var(--text); border-color: var(--violet); }
+.thought-foot {
+  display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; align-items: center; justify-content: center;
+  margin: 2.2rem 0 0; font-size: .85rem; color: var(--muted);
+}
+.thought-next {
+  font: inherit; font-size: .9rem; color: var(--text); background: transparent; cursor: pointer;
+  border: 1px solid var(--line-strong); border-radius: 999px; padding: .6rem 1.2rem; min-height: 44px;
+  transition: border-color var(--mid) var(--ease), background var(--mid) var(--ease);
+}
+.thought-next:hover { border-color: var(--violet); background: rgba(124, 92, 255, .12); }
+.thought-next:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+.thought-item.is-in { animation: thought-in .6s var(--ease) both; }
+@keyframes thought-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* ------------------------------------------------------- arriving, moving */
+/* The cover settles in as the page opens: the words rise into place one
+   after another and the photograph eases from a slight zoom. Transforms and
+   the words' opacity only — the photograph, the page's largest paint, is
+   visible from the first frame. Between pages the browser cross-fades
+   (where it can), so the site reads as one continuous thing.              */
+@media (prefers-reduced-motion: no-preference) {
+  .cover-text > * { animation: cover-rise .9s var(--ease) backwards; }
+  .cover-text > :nth-child(2) { animation-delay: .07s; }
+  .cover-text > :nth-child(3) { animation-delay: .14s; }
+  .cover-text > :nth-child(4) { animation-delay: .2s; }
+  .cover-text > :nth-child(5) { animation-delay: .26s; }
+  .cover-media img { animation: cover-settle 1.8s var(--ease) backwards; }
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .32s; }
+}
+@keyframes cover-rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes cover-settle { from { transform: scale(1.06); } }
+
 /* ========================= preferences and print ======================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1761,7 +1820,7 @@ h1, h2, h3 { overflow-wrap: break-word; }   /* never let one word widen the page
     font-size: min(2.6rem, calc((100vw - 2 * var(--gutter)) / 9.6));
   }
   body.lang-ka :is(.sec-title, .section-head h2, .contact-title, .library-title, .game-title) {
-    font-size: min(2.3rem, calc((100vw - 2 * var(--gutter)) / 8.4));
+    font-size: min(2.3rem, calc((100vw - 2 * var(--gutter)) / 9.2));
   }
   body.lang-ka :is(.prose h2, .tale h2) {
     font-size: min(1.6rem, calc((100vw - 2 * var(--gutter)) / 10));

@@ -12,6 +12,7 @@ import hashlib
 import json
 import urllib.parse
 import os
+import subprocess
 import re
 import shutil
 from datetime import date
@@ -139,6 +140,23 @@ def prefix(depth):
 
 def asset(path, depth):
     return prefix(depth) + path
+
+
+def git_date(*paths):
+    """The day the given paths last changed in git (YYYY-MM-DD); today when
+    git has nothing to say (a fresh checkout without history, say)."""
+    rel = [os.path.relpath(p, ROOT) if os.path.isabs(p) else p for p in paths]
+    try:
+        # uncommitted edits are today's changes
+        dirty = subprocess.run(["git", "status", "--porcelain", "--"] + rel, cwd=ROOT,
+                               capture_output=True, text=True, timeout=10).stdout.strip()
+        out = subprocess.run(["git", "log", "-1", "--format=%cs", "--"] + rel, cwd=ROOT,
+                             capture_output=True, text=True, timeout=10).stdout.strip()
+        if out and not dirty:
+            return out
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return date.today().isoformat()
 
 
 def build_stamp():
@@ -466,7 +484,7 @@ def film_jsonld(data):
         "description": plain(f["lead"]),
         "thumbnailUrl": "%s/assets/video/showreel-poster.jpg" % base,
         "contentUrl": "%s/%s" % (base, name),
-        "uploadDate": date.fromtimestamp(os.path.getmtime(full)).isoformat(),
+        "uploadDate": git_date(full),
         "inLanguage": data["lang"],
     }
     return '<script type="application/ld+json">%s</script>' % json.dumps(payload, ensure_ascii=False)
@@ -686,6 +704,47 @@ def quote_wall(data, depth, limit=6):
     return "".join(cards)
 
 
+def thought_band(data, depth):
+    """A thought for the day: one of Mr. Max's own lines, taken from the
+    quotations in his articles, with the piece it comes from. Every line is
+    in the page; main.js shows the one for today (the same one for everyone
+    on a given day) and lets the reader turn to another. Without scripts the
+    first line stands."""
+    t = data["archive"].get("thought")
+    found = []
+    for article in data["articles"]:
+        for block in article["blocks"]:
+            if block.get("type") == "quote":
+                found.append((block, article))
+                break
+    if not t or not found:
+        return ""
+    items = []
+    for i, (block, article) in enumerate(found):
+        items.append("""
+      <figure class="thought-item" data-thought%s>
+        <blockquote><p>%s</p></blockquote>
+        <figcaption><span class="thought-cite">%s</span>
+          <a href="%s">%s %s</a></figcaption>
+      </figure>""" % ("" if i == 0 else " hidden", inline(block["text"]),
+                      esc(block.get("cite", data["meta"]["siteName"])),
+                      link(data["lang"], "article", depth, article["slug"]),
+                      esc(t["from"]), "„%s“" % plain(article["title"]) if data["lang"] == "ka"
+                      else "“%s”" % plain(article["title"])))
+    return """
+<section class="section thought" id="thought" aria-labelledby="thought-label" data-reveal>
+  <div class="wrap thought-inner">
+    <p class="eyebrow" id="thought-label">%s</p>
+    <div class="thought-stage" aria-live="polite">%s
+    </div>
+    <p class="thought-foot">
+      <span class="thought-note">%s</span>
+      <button class="thought-next" type="button" hidden>%s <span aria-hidden="true">&#8635;</span></button>
+    </p>
+  </div>
+</section>""" % (esc(t["eyebrow"]), "".join(items), esc(t["note"]), esc(t["next"]))
+
+
 def archive_head(eyebrow, title, lead=""):
     return """
     <header class="sec-head">
@@ -777,7 +836,7 @@ def cover_story(data, depth):
     <a class="cover-media" href="%s" tabindex="-1" aria-hidden="true">%s</a>
   </div>
 </section>""" % (
-        esc(f["kicker"]), esc(f["eyebrow"]),
+        esc(f["kicker"]), esc(article["category"]),
         esc(href), inline(article["title"]), inline(article["subtitle"]),
         date_tag(data["lang"], article.get("date", "")),
         reading_time(article), esc(data["ui"]["readingTime"]),
@@ -1011,6 +1070,7 @@ def render_home(data):
             + hero                                # 02 who
             + trio_section(data, depth)           # 03 writing · film · philosophy
             + about                               # 04 a word about him
+            + thought_band(data, depth)           # 04b a thought for today
             + writing                             # 05 the latest writing
             + film_section(data, depth)           # 06 the film
             + game_band(data, depth)              # 07 Void Mafia
@@ -1344,7 +1404,7 @@ def render_article(data, index):
     <a class="btn btn-ghost" href="%s">&larr; %s</a>
   </div>
 
-  <nav class="wrap pager" aria-label="%s">%s</nav>
+  <div class="wrap"><nav class="pager" aria-label="%s">%s</nav></div>
 </article>
 
 <section class="section section-alt">
@@ -2541,7 +2601,10 @@ def render_sitemap(datasets):
     them, so his own pictures can be found in image and video search rather
     than only the text."""
     base = SITE["baseUrl"].rstrip("/")
-    today = date.today().isoformat()
+    # the date the site's words or code last changed, from git — not the day
+    # the build happened to run, which would tell search engines every page
+    # changed each time
+    today = git_date("content", "build.py", "assets/css", "assets/js", "assets/img")
 
     def full(path):
         return "%s/%s" % (base, path.lstrip("/"))

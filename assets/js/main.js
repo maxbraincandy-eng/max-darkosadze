@@ -1043,6 +1043,33 @@
     });
   }
 
+  /* ---- a thought for the day ----------------------------------------
+     Every line is in the page; the one shown is picked by the calendar day,
+     so it is the same for everyone today and different tomorrow. The
+     button turns to the next one.                                       */
+  var thoughts = Array.prototype.slice.call(document.querySelectorAll("[data-thought]"));
+  if (thoughts.length > 1) {
+    var showThought = function (n, animate) {
+      thoughts.forEach(function (el, k) { el.hidden = k !== n; });
+      if (animate && !reduced) {
+        thoughts[n].classList.remove("is-in");
+        void thoughts[n].offsetWidth;            // restart the animation
+        thoughts[n].classList.add("is-in");
+      }
+      current = n;
+    };
+    var localDay = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
+    var current = localDay % thoughts.length;
+    showThought(current, false);
+    var nextThought = document.querySelector(".thought-next");
+    if (nextThought) {
+      nextThought.hidden = false;
+      nextThought.addEventListener("click", function () {
+        showThought((current + 1) % thoughts.length, true);
+      });
+    }
+  }
+
   /* ---- remember the reader's language choice ------------------------ */
   try {
     var lang = document.documentElement.lang;
