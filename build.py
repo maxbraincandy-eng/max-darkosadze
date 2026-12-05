@@ -431,7 +431,7 @@ def hero_film(data, depth):
         esc(data["ui"]["filmPause"]), esc(data["ui"]["filmPlay"]))
 
 
-def film_section(data, depth, alt=False):
+def film_section(data, depth, alt=False, split=False):
     """The short film, if it has been rendered. The page never shows a player
     with nothing behind it: no file, no section."""
     f = data.get("film")
@@ -450,7 +450,7 @@ def film_section(data, depth, alt=False):
                    if os.path.exists(os.path.join(ROOT, webm)) else "")
     return """
 <section class="section film%s" id="film">
-  <div class="wrap">
+  <div class="wrap%s">
     <header class="section-head">
       <p class="eyebrow">%s</p>
       <h2>%s</h2>
@@ -465,7 +465,8 @@ def film_section(data, depth, alt=False):
     </figure>
   </div>
 </section>
-""" % (" section-alt" if alt else "", esc(f["eyebrow"]), inline(f["title"]), inline(f["lead"]),
+""" % (" section-alt" if alt else "", " film-split" if split else "",
+       esc(f["eyebrow"]), inline(f["title"]), inline(f["lead"]),
        poster_tag, up, name, webm_source, inline(f["caption"]))
 
 
@@ -842,8 +843,10 @@ def cover_story(data, depth):
         reading_time(article), esc(data["ui"]["readingTime"]),
         esc(href), esc(f["cta"]),
         esc(href),
-        img_tag(article["image"], plain(article.get("imageAlt", article["title"])), depth,
-                eager=True, extra='fetchpriority="high"',
+        img_tag(f.get("image", article["image"]),
+                plain(f.get("imageAlt") or article.get("imageAlt", article["title"])), depth,
+                eager=True, extra='fetchpriority="high"' + (
+                    ' style="object-position: %s"' % esc(f["focus"]) if f.get("focus") else ""),
                 sizes="(max-width: 900px) 100vw, 620px"))
 
 
@@ -939,16 +942,18 @@ def notes_section(data, depth):
 
 
 def render_home(data):
-    """Nine rooms, in the order a first-time reader needs them: who he is, the
-    piece to read now, the three things he does, a word about him, the latest
-    writing, the film, the platform he built, the pictures, the way to reach
-    him. Everything else lives on the biography page."""
+    """Seven rooms, in the order a first-time reader needs them: the piece to
+    read now, who he is, the three things he does, a thought of his for
+    today, the latest writing, the film with the platform he built, the way
+    to reach him. Everything else lives on the biography page."""
     depth = 1
     p = data["pages"]["home"]
     a = data["archive"]
     ui = data["ui"]
 
-    # 01 — hero
+    # 02 — who he is: at the lectern, the writer-philosopher he leads with
+    # (the golf portrait is the film's poster further down; not twice)
+    hero_image = a["hero"].get("image", "assets/img/portrait.jpg")
     hero_lines = "".join("<span>%s</span>" % inline(line) for line in a["hero"]["lines"])
     # the three he leads with, set as their own line with a mark between them
     roles = '<span class="role-dot" aria-hidden="true"></span>'.join(
@@ -969,42 +974,21 @@ def render_home(data):
     </div>
     <figure class="hero-figure" data-parallax>
       <span class="hero-glow" aria-hidden="true"></span>
-      <div class="hero-media img-slot" data-path="assets/img/portrait.jpg">%s</div>
+      <div class="hero-media img-slot" data-path="%s">%s</div>
     </figure>
   </div>
-  <p class="hero-place" aria-hidden="true">%s</p>
-  <a class="hero-scroll" href="#directions"><span>%s</span></a>
 </section>""" % (
         esc(a["hero"]["eyebrow"]), hero_lines, roles, inline(a["hero"]["statement"]),
         link(data["lang"], "articles", depth), esc(p["ctaPrimary"]),
         link(data["lang"], "about", depth), esc(p["ctaSecondary"]),
         "",
-        img_tag("assets/img/portrait.jpg", plain(a["hero"]["portraitAlt"]), depth),
-        esc(a["hero"]["place"]), esc(a["hero"]["scroll"]))
-
-    # 04 — about, in a paragraph
-    about_page = data["pages"]["about"]
-    about = """
-<section class="section about-band" id="about" data-reveal>
-  <div class="wrap about-grid">
-    <div class="about-media">
-      <div class="media-frame img-slot" data-path="assets/img/gallery/18.jpg">%s</div>
-    </div>
-    <div class="about-body">
-      <p class="eyebrow">%s</p>
-      <h2 class="sec-title">%s</h2>
-      <p class="sec-text">%s</p>
-      <p class="sec-actions"><a class="link-arrow" href="%s">%s</a></p>
-    </div>
-  </div>
-</section>""" % (
-        img_tag("assets/img/gallery/18.jpg", plain(data["meta"]["siteName"]), depth),
-        esc(about_page["eyebrow"]), inline(about_page["heading"]), inline(about_page["lead"]),
-        link(data["lang"], "about", depth), esc(ui["readMore"]))
+        esc(hero_image),
+        img_tag(hero_image, plain(a["hero"]["portraitAlt"]), depth,
+                sizes="(max-width: 900px) 92vw, 480px"))
 
     # 05 — the latest writing, dated
     entries = []
-    for i, article in enumerate(data["articles"][:5], start=1):
+    for i, article in enumerate(data["articles"][:4], start=1):
         entries.append("""
       <a class="entry" href="%s">
         <span class="entry-n">%02d</span>
@@ -1027,21 +1011,6 @@ def render_home(data):
   </div>
 </section>""" % (archive_head(a["essays"]["eyebrow"], a["essays"]["title"], a["essays"]["lead"]),
                  "".join(entries), link(data["lang"], "articles", depth), esc(a["essays"]["cta"]))
-
-    # 08 — the pictures
-    tiles = "".join(
-        '<a class="strip-item" href="%s">%s</a>' % (
-            link(data["lang"], "gallery", depth),
-            img_tag(item["src"], plain(item.get("caption", "")), depth,
-                    sizes="(max-width: 700px) 60vw, 330px"))
-        for item in data["pages"]["gallery"]["items"][:8])
-    gallery = """
-<section class="section gallery-band" id="gallery" data-reveal>
-  <div class="wrap">%s</div>
-  <div class="strip">%s</div>
-  <div class="wrap"><p class="sec-actions"><a class="link-arrow" href="%s">%s</a></p></div>
-</section>""" % (archive_head(a["gallery"]["eyebrow"], a["gallery"]["title"], a["gallery"]["text"]),
-                 tiles, link(data["lang"], "gallery", depth), esc(a["gallery"]["cta"]))
 
     # 09 — the way to reach him
     c = a["contactBlock"]
@@ -1066,16 +1035,17 @@ def render_home(data):
         esc(data["meta"]["links"]["instagram"]),
         link(data["lang"], "contact", depth), esc(contact_page["heading"]))
 
+    # seven rooms, no more: an about band repeated the hero and the trio, and
+    # the picture strip is a click away in the menu — a home page a reader
+    # reaches the end of beats one with everything on it
     body = (cover_story(data, depth)             # 01 the piece to read now
             + hero                                # 02 who
             + trio_section(data, depth)           # 03 writing · film · philosophy
-            + about                               # 04 a word about him
-            + thought_band(data, depth)           # 04b a thought for today
+            + thought_band(data, depth)           # 04 a thought for today, on paper
             + writing                             # 05 the latest writing
-            + film_section(data, depth)           # 06 the film
-            + game_band(data, depth)              # 07 Void Mafia
-            + gallery                             # 08 the pictures
-            + contact)                            # 09 the way to reach him
+            + film_section(data, depth, split=True)  # 06 the film, beside its words
+            + game_band(data, depth)              #    and the platform he built
+            + contact)                            # 07 the way to reach him
 
     return document(
         data,
@@ -1092,7 +1062,8 @@ def render_home(data):
 def cover_preload(data, depth):
     f = data["archive"].get("featured")
     article = next((a for a in data["articles"] if f and a["slug"] == f["slug"]), None)
-    return preload_image(article["image"], depth, "(max-width: 900px) 100vw, 620px") if article else ""
+    return (preload_image(f.get("image", article["image"]), depth, "(max-width: 900px) 100vw, 620px")
+            if article else "")
 
 
 def render_about(data):

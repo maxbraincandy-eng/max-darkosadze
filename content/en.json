@@ -30,21 +30,12 @@
       "label": "Film"
     },
     {
-      "key": "article",
-      "label": "Philosophy",
-      "slug": "philosopher"
-    },
-    {
       "key": "game",
-      "label": "Game"
+      "label": "Void Mafia"
     },
     {
       "key": "gallery",
       "label": "Gallery"
-    },
-    {
-      "key": "guestbook",
-      "label": "Guest book"
     },
     {
       "key": "contact",
@@ -102,12 +93,16 @@
       "statement": "The space where the written word, the filmed frame and the open question meet.",
       "place": "Tbilisi · Georgia",
       "scroll": "Scroll to explore",
-      "portraitAlt": "Max Darkosadze — Mr. Max"
+      "portraitAlt": "Mr. Max giving a lecture on philosophy",
+      "image": "assets/img/gallery/15.jpg"
     },
     "featured": {
       "slug": "success",
       "kicker": "Featured",
-      "cta": "Read the article"
+      "cta": "Read the article",
+      "image": "assets/img/gallery/12.jpg",
+      "imageAlt": "Max Darkosadze in Monaco, in evening dress",
+      "focus": "50% 62%"
     },
     "trio": {
       "eyebrow": "Three directions",

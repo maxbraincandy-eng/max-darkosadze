@@ -1573,6 +1573,8 @@ html:not(.js) [data-reveal] { opacity: 1; transform: none; }
   .world { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
   .world-arrow { display: none; }
   .entry { grid-template-columns: minmax(0, 1fr); gap: .4rem; }
+  .entry-meta, .world-text { grid-column: auto; }   /* one column: no second track to span */
+  .entry-meta { text-align: start; }
   .entry-arrow { display: none; }
   .gallery { columns: 2; column-gap: var(--space-3); }   /* a phone sees more than one at a time */
   .gal-item { margin-bottom: var(--space-4); }
@@ -1827,4 +1829,71 @@ h1, h2, h3 { overflow-wrap: break-word; }   /* never let one word widen the page
   }
   /* the legend's masthead sets its title at twice the section's size */
   body.lang-ka .legend-head { font-size: min(2.6rem, calc((100vw - 2 * var(--gutter)) / 9.8)); }
+}
+
+/* ======================= small type that can be read ===================== */
+/* Labels, dates and the menu were set at 11–12.5px. Georgian letters, with
+   their small x-height and closed counters, blur together at that size, so
+   on the Georgian pages every such line is at least 14px and the menu 15px;
+   the English labels, tracked capitals, come up to 12px.                   */
+body.lang-ka :is(.eyebrow, .fact-label, .entry-kicker, .entry-meta, .entry-n, .mag-kicker,
+  .mag-meta, .article-meta, .card-date, .pager-item span, .pager-item em, .rail-label,
+  .share-label, .invite-kicker, .gal-tag, .chip-count, .tag, .credit-n, .credit-roles li,
+  .library-tabs li, .project-kind, .project-n, .project-status, .point h3, .five-item h3,
+  .trio-n, .footer-note, .footer-bottom, .card-more, .to-top, .form-counter,
+  .guest-form label, .contact-form label, .booking-form label, .prose blockquote cite,
+  .cover-meta) {
+  font-size: .875rem;
+}
+body.lang-ka :is(.btn, .chip, .link-arrow, .brand-text, .lang-long) { font-size: .9rem; }
+body:not(.lang-ka) :is(.eyebrow, .fact-label, .entry-kicker, .entry-meta, .entry-n, .mag-kicker,
+  .article-meta, .pager-item span, .rail-label, .share-label, .invite-kicker, .gal-tag,
+  .chip-count, .tag, .credit-n, .credit-roles li, .library-tabs li, .project-kind, .project-n,
+  .project-status, .point h3, .five-item h3, .trio-n, .guest-form label, .contact-form label,
+  .booking-form label) {
+  font-size: .75rem;
+}
+@media (min-width: 821px) {
+  body.lang-ka .nav-list a { font-size: .86rem; }
+  body:not(.lang-ka) .nav-list a { font-size: .8rem; }
+}
+@media (min-width: 1100px) {
+  body.lang-ka .nav-list a { font-size: .95rem; }
+}
+
+/* ===================== the film beside its words (home) ================== */
+.film-split {
+  display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: clamp(2rem, 5vw, 4.5rem); align-items: center;
+}
+.film-split .section-head { margin-bottom: 0; }
+@media (max-width: 900px) {
+  .film-split { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ============================ the paper band ============================ */
+/* One room on the home page is printed rather than lit: warm paper, ink
+   letters — the way a quotation would be set in a good magazine. It breaks
+   the long run of black, and it is where his own words sit.               */
+.thought {
+  --paper: #f3eee4; --paper-ink: #16130f; --paper-muted: #5a544b; --paper-line: rgba(22, 19, 15, .16);
+  background: var(--paper); color: var(--paper-ink); border-block: 0;
+}
+.thought .eyebrow { color: var(--paper-muted); }
+.thought-item blockquote::before { color: #5b3df5; }
+.thought-item blockquote p { color: var(--paper-ink); }
+.thought-cite { color: var(--paper-ink); font-weight: 500; }
+.thought-item figcaption, .thought-foot { color: var(--paper-muted); }
+.thought-item figcaption a { color: var(--paper-muted); border-color: var(--paper-line); }
+.thought-item figcaption a:hover { color: var(--paper-ink); border-color: #5b3df5; }
+.thought-next { color: var(--paper-ink); border-color: rgba(22, 19, 15, .35); }
+.thought-next:hover { border-color: #5b3df5; background: rgba(91, 61, 245, .08); }
+.thought-next:focus-visible, .thought-item figcaption a:focus-visible { outline: 2px solid #5b3df5; outline-offset: 3px; }
+.thought ::selection { background: rgba(91, 61, 245, .22); color: var(--paper-ink); }
+/* the switch on the English pages is written in Georgian: same floor */
+.lang-switch[lang="ka"] .lang-long { font-size: .85rem; }
+/* between the phone menu and a wide screen the six links and the name do
+   not share one line: the mark alone stands for the name there */
+@media (min-width: 821px) and (max-width: 960px) {
+  .brand-text { display: none; }
 }

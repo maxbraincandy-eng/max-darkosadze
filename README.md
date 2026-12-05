@@ -663,6 +663,12 @@ Rules the stylesheet keeps, each learned from a real defect:
   `width: auto` with a max-height reserved nothing (a 2×2px box that jumped).
 - **A photograph that has not been supplied is left out**, and the build lists
   it, rather than shipping an empty frame. At present: `assets/img/foundation.jpg`.
+- **Small type has a floor.** Labels, dates and the menu were 11–12.5px;
+  Georgian letters blur together at that size. On the Georgian pages every
+  such line is now at least 14px and the menu 15px (one rule near the end of
+  the stylesheet); the English tracked capitals are at least 12px.
+- **A Georgian cover title is sized from its own column** (`cqi`), so its
+  longest word is never broken mid-word on a wide screen either.
 - **Classes are named for what they are.** The filmography's entries are
   `.credit*`; they were once `.film`, which also styled the home page's film
   section into a narrow column.
@@ -673,28 +679,43 @@ scrolls on its own; while it is open the page behind is pinned in place and
 button, and widening the window closes it.
 
 **Performance, as measured** (Lighthouse 12.8, simulated slow 4G phone, the
-site served with gzip as the production edge does): home 91–92 (Georgian) and
-96–99 (English), articles 91–93, biography 91; desktop 100; accessibility 100
-and SEO 100 on every page measured. The cover photo is preloaded from the
+site served with gzip as the production edge does), December 2026: home 87
+(Georgian) and 92 (English) — the Monaco cover photo is a detailed 81 KB
+picture where the old one was 31 KB — articles 93, biography 92; accessibility
+100, best practices 100 and SEO 100 on every page measured. The cover photo is preloaded from the
 `<head>` at high priority; the film's poster is attached only when the film
 comes near the screen.
 
 Change a token and the whole site follows. There is no light theme and no theme
 switch: the archive is dark by design.
 
-**The homepage is nine rooms**, built by `render_home()` in `build.py` from
+**The homepage is seven rooms**, built by `render_home()` in `build.py` from
 the `archive` block of `content/ka.json` and `content/en.json`, in the order a
 first-time reader needs them:
 
-> the featured piece as a cover → hero → three directions (writing · film · philosophy) →
-> a word about him → the latest writing, dated → the film → Void Mafia →
-> the pictures → contact
+> the featured piece as a cover → who he is (at the lectern) → three directions
+> (writing · film · philosophy) → a thought of the day, on paper → the four
+> latest pieces, dated → the film beside its words, with Void Mafia → contact
+
+It used to be ten, about ten screens long; an "about" band repeated the hero
+and the three directions, and the picture strip is one click away in the menu.
+The menu has six entries: biography, writing, film, Void Mafia, gallery,
+contact (the guestbook and the rest are in the footer).
+
+**A thought of the day** (`thought_band()`, strings in `archive.thought`)
+gathers the first quotation of every article — his own words, nothing written
+for the purpose — and `main.js` shows the one for the calendar day, the same
+for everyone, with the piece it comes from and a button for another. It is the
+one room set on warm paper (`.thought`), which breaks the long run of black.
 
 The first screen is the featured piece (`archive.featured.slug`) as a magazine
-cover: the badge, the title, the subtitle, the date and a button first, on the
+cover: the "Featured" badge with the article's category (never "New", which
+goes stale), the title, the subtitle, the date and a button first, on the
 ink — so the menu above them always reads — and the photograph after them in
 its own frame, at full colour and with no shade on it. On a wide screen the two
-sit side by side. Change the slug and the cover changes.
+sit side by side. Change the slug and the cover changes; `archive.featured.image`,
+`imageAlt` and `focus` (an `object-position`) give the cover its own photograph
+— at present Monaco, `gallery/12.jpg` — without touching the article's.
 
 The stylesheet and the script are linked as `style.css?v=<stamp>` and
 `main.js?v=<stamp>`, where the stamp is a hash of both files taken at build time

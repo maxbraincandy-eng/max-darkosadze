@@ -30,21 +30,12 @@
       "label": "კინო"
     },
     {
-      "key": "article",
-      "label": "ფილოსოფია",
-      "slug": "philosopher"
-    },
-    {
       "key": "game",
-      "label": "თამაში"
+      "label": "Void Mafia"
     },
     {
       "key": "gallery",
       "label": "გალერეა"
-    },
-    {
-      "key": "guestbook",
-      "label": "სტუმრების წიგნი"
     },
     {
       "key": "contact",
@@ -102,12 +93,16 @@
       "statement": "სივრცე, სადაც დაწერილი სიტყვა, გადაღებული კადრი და დასმული კითხვა ერთმანეთს ხვდება.",
       "place": "თბილისი · საქართველო",
       "scroll": "გადაფურცლეთ",
-      "portraitAlt": "მაქსი დარკოსაძე — ბატონი მაქსი"
+      "portraitAlt": "ბატონი მაქსი ფილოსოფიის ლექციაზე",
+      "image": "assets/img/gallery/15.jpg"
     },
     "featured": {
       "slug": "success",
       "kicker": "რჩეული",
-      "cta": "სტატიის წაკითხვა"
+      "cta": "სტატიის წაკითხვა",
+      "image": "assets/img/gallery/12.jpg",
+      "imageAlt": "მაქსი დარკოსაძე მონაკოში, საღამოს კოსტიუმში",
+      "focus": "50% 62%"
     },
     "trio": {
       "eyebrow": "სამი მიმართულება",
